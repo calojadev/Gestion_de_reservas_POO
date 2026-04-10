@@ -1,0 +1,523 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barbería | Reservar Turno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Barlow:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #c9a84c;
+        --gold-light: #e8c96d;
+        --dark: #0d0d0d;
+        --dark-2: #141414;
+        --dark-3: #1c1c1c;
+        --dark-4: #242424;
+        --gray: #6b6b6b;
+        --text: #e8e0d0;
+        --text-muted: #8a8070;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--dark);
+        color: var(--text);
+        font-family: "Barlow", sans-serif;
+        font-weight: 300;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Grain overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.5;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100vh;
+      }
+
+      /* ── Left panel ── */
+      .panel-left {
+        background: var(--dark-2);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 80px 70px;
+        position: relative;
+        border-right: 1px solid rgba(201, 168, 76, 0.15);
+      }
+
+      .panel-left::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--gold),
+          transparent
+        );
+      }
+
+      .logo-area {
+        margin-bottom: 60px;
+        animation: fadeUp 0.8s ease both;
+      }
+
+      .logo-scissor {
+        font-size: 2rem;
+        margin-bottom: 12px;
+        filter: sepia(1) saturate(2) hue-rotate(5deg);
+      }
+
+      .brand-name {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.8rem, 5vw, 4rem);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        color: var(--text);
+      }
+
+      .brand-name span {
+        color: var(--gold);
+      }
+
+      .brand-tagline {
+        font-size: 0.75rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-top: 10px;
+      }
+
+      .divider {
+        width: 48px;
+        height: 1px;
+        background: var(--gold);
+        margin: 40px 0;
+        animation: fadeUp 0.8s 0.15s ease both;
+      }
+
+      .panel-desc {
+        font-size: 1rem;
+        color: var(--text-muted);
+        line-height: 1.8;
+        max-width: 360px;
+        animation: fadeUp 0.8s 0.25s ease both;
+      }
+
+      .services-preview {
+        margin-top: 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        animation: fadeUp 0.8s 0.35s ease both;
+      }
+
+      .service-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+      }
+
+      .service-item::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--gold);
+        flex-shrink: 0;
+      }
+
+      .nav-link {
+        position: absolute;
+        top: 36px;
+        right: 40px;
+        font-size: 0.78rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-link:hover {
+        color: var(--gold);
+      }
+
+      .nav-link::after {
+        content: "→";
+        transition: transform 0.3s;
+      }
+
+      .nav-link:hover::after {
+        transform: translateX(4px);
+      }
+
+      /* ── Right panel (form) ── */
+      .panel-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 80px 70px;
+        background: var(--dark);
+        position: relative;
+      }
+
+      .form-header {
+        margin-bottom: 44px;
+        animation: fadeUp 0.8s 0.1s ease both;
+      }
+
+      .form-eyebrow {
+        font-size: 0.72rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 12px;
+      }
+
+      .form-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .field-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .field {
+        position: relative;
+        animation: fadeUp 0.7s ease both;
+      }
+
+      .field:nth-child(1) {
+        animation-delay: 0.2s;
+      }
+      .field:nth-child(2) {
+        animation-delay: 0.28s;
+      }
+      .field:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+      .field:nth-child(4) {
+        animation-delay: 0.44s;
+      }
+      .field:nth-child(5) {
+        animation-delay: 0.52s;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.72rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        background: var(--dark-3);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: var(--text);
+        font-family: "Barlow", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 400;
+        padding: 14px 16px;
+        border-radius: 2px;
+        outline: none;
+        transition:
+          border-color 0.3s,
+          background 0.3s;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--gold);
+        background: var(--dark-4);
+      }
+
+      .field input::placeholder {
+        color: var(--gray);
+      }
+
+      /* date/time icon color */
+      .field input[type="date"]::-webkit-calendar-picker-indicator,
+      .field input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.5) sepia(1) saturate(2) hue-rotate(5deg);
+        cursor: pointer;
+      }
+
+      .field select option {
+        background: var(--dark-3);
+        color: var(--text);
+      }
+
+      /* select arrow */
+      .select-wrap {
+        position: relative;
+      }
+
+      .select-wrap::after {
+        content: "▾";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gold);
+        pointer-events: none;
+        font-size: 0.8rem;
+      }
+
+      .btn-submit {
+        margin-top: 8px;
+        padding: 16px 32px;
+        background: var(--gold);
+        color: var(--dark);
+        font-family: "Barlow", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          background 0.3s,
+          transform 0.2s;
+        align-self: flex-start;
+        animation: fadeUp 0.7s 0.6s ease both;
+      }
+
+      .btn-submit:hover {
+        background: var(--gold-light);
+        transform: translateY(-1px);
+      }
+
+      .btn-submit:active {
+        transform: translateY(0);
+      }
+
+      .form-note {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+        animation: fadeUp 0.7s 0.65s ease both;
+      }
+
+      /* Mensaje de error (Thymeleaf) */
+      .alert-error {
+        background: rgba(180, 60, 60, 0.15);
+        border: 1px solid rgba(180, 60, 60, 0.4);
+        color: #e08080;
+        padding: 12px 16px;
+        border-radius: 2px;
+        font-size: 0.85rem;
+      }
+
+      /* ── Animations ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .panel-left {
+          padding: 60px 36px 40px;
+          border-right: none;
+          border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+        }
+        .panel-left::after {
+          display: none;
+        }
+        .panel-right {
+          padding: 50px 36px 60px;
+        }
+        .services-preview {
+          display: none;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .field-group {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- ── Panel izquierdo ── -->
+      <div class="panel-left">
+        <a class="nav-link" href="/lista">Ver reservas</a>
+
+        <div class="logo-area">
+          <div class="logo-scissor">✂</div>
+          <h1 class="brand-name">La <span>Navaja</span><br />Real</h1>
+          <p class="brand-tagline">Barbería &amp; Grooming</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="panel-desc">
+          Reserva tu turno y llega cuando quieras. Nuestros barberos te esperan
+          para darte el mejor servicio, sin apuros.
+        </p>
+
+        <div class="services-preview">
+          <div class="service-item">Corte clásico</div>
+          <div class="service-item">Afeitado con navaja</div>
+          <div class="service-item">Barba y perfilado</div>
+          <div class="service-item">Corte + barba combo</div>
+          <div class="service-item">Tratamiento capilar</div>
+        </div>
+      </div>
+
+      <!-- ── Panel derecho (formulario) ── -->
+      <div class="panel-right">
+        <div class="form-header">
+          <p class="form-eyebrow">Agenda tu visita</p>
+          <h2 class="form-title">Nueva Reserva</h2>
+        </div>
+
+        <!-- Mensaje de error si el horario ya está ocupado (Thymeleaf) -->
+        <div
+          class="alert-error"
+          th:if="${error}"
+          th:text="${error}"
+          style="margin-bottom: 20px"
+        ></div>
+
+        <form action="/guardar" method="post">
+          <div class="field-group">
+            <div class="field">
+              <label for="nombre">Nombre completo</label>
+              <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                placeholder="Ej. Juan Pérez"
+                required
+                th:field="*{nombre}"
+              />
+            </div>
+            <div class="field">
+              <label for="telefono">Teléfono</label>
+              <input
+                type="tel"
+                id="telefono"
+                name="telefono"
+                placeholder="0981 000 000"
+                required
+                th:field="*{telefono}"
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field">
+              <label for="fecha">Fecha</label>
+              <input
+                type="date"
+                id="fecha"
+                name="fecha"
+                required
+                th:field="*{fecha}"
+              />
+            </div>
+            <div class="field">
+              <label for="hora">Hora</label>
+              <input
+                type="time"
+                id="hora"
+                name="hora"
+                required
+                th:field="*{hora}"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="servicio">Servicio</label>
+            <div class="select-wrap">
+              <select
+                id="servicio"
+                name="servicio"
+                required
+                th:field="*{servicio}"
+              >
+                <option value="" disabled selected>
+                  Seleccioná un servicio
+                </option>
+                <option value="Corte clásico">Corte clásico</option>
+                <option value="Afeitado con navaja">Afeitado con navaja</option>
+                <option value="Barba y perfilado">Barba y perfilado</option>
+                <option value="Corte + barba combo">Corte + barba combo</option>
+                <option value="Tratamiento capilar">Tratamiento capilar</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-submit" type="submit">Confirmar reserva</button>
+          <p class="form-note">
+            El horario quedará bloqueado una vez confirmado.
+          </p>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
